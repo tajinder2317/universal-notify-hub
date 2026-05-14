@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>UNH FCM Example</title>
+</head>
+<body>
+    <h1>Universal Notify Hub - FCM Example</h1>
+    
+    <button id="request-permission">Request Permission</button>
+    <button id="register-token">Register Token</button>
+    <div id="output"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compat.js"></script>
+
+    <!-- UNH SDK -->
+    <script src="../js/unh-sdk.js"></script>
+
+    <script>
+        // Initialize Firebase (replace with your config)
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const messaging = firebase.messaging();
+
+        // Initialize UNH SDK
+        UNH.init({
+            apiUrl: '/wp-json/unh/v1',
+            nonce: unhNonce, // WordPress nonce
+            debug: true
+        });
+
+        // Request permission
+        document.getElementById('request-permission').addEventListener('click', function() {
+            Notification.requestPermission().then(function(permission) {
+                console.log('Permission:', permission);
+                document.getElementById('output').textContent = 'Permission: ' + permission;
+            });
+        });
+
+        // Register token
+        document.getElementById('register-token').addEventListener('click', function() {
+            messaging.getToken().then(function(token) {
+                console.log('Token:', token);
+                
+                UNH.registerToken(token, 'web', 'fcm', {
+                    deviceName: navigator.userAgent,
+                    deviceId: 'web-' + Date.now(),
+                    appVersion: '1.0.0'
+                }).then(function(result) {
+                    console.log('Registration result:', result);
+                    document.getElementById('output').textContent = JSON.stringify(result, null, 2);
+                }).catch(function(error) {
+                    console.error('Registration error:', error);
+                    document.getElementById('output').textContent = 'Error: ' + error;
+                });
+            }).catch(function(error) {
+                console.error('Error getting token:', error);
+                document.getElementById('output').textContent = 'Error: ' + error;
+            });
+        });
+
+        // Handle incoming messages
+        messaging.onMessage(function(payload) {
+            console.log('Message received:', payload);
+            
+            new Notification(payload.notification.title, {
+                body: payload.notification.body,
+                icon: payload.notification.icon
+            });
+        });
+    </script>
+</body>
+</html>

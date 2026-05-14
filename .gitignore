@@ -1,0 +1,15 @@
+.DS_Store
+Thumbs.db
+*.log
+
+# vendor / deps
+vendor/
+node_modules/
+
+# build artifacts
+/dist/
+/build/
+
+# local env
+.env
+.env.*
