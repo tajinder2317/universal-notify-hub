@@ -9,6 +9,33 @@
 - For FCM: Firebase project with FCM enabled
 - For OneSignal: OneSignal account
 
+## Local Development (Docker) with wp-env
+
+If you want to run this plugin locally without installing WordPress manually, you can use `@wordpress/env` (wp-env).
+
+```bash
+cd /path/to/universal-notify-hub
+
+cat > .wp-env.json <<'EOF'
+{
+  "plugins": [ "." ],
+  "testsEnvironment": false
+}
+EOF
+
+npx -y @wordpress/env start
+```
+
+- WordPress: http://localhost:8888
+- Admin: http://localhost:8888/wp-admin (default credentials: `admin` / `password`)
+
+Stop/destroy:
+
+```bash
+npx -y @wordpress/env stop
+npx -y @wordpress/env destroy
+```
+
 ## Installation
 
 ### Method 1: Manual Installation
@@ -54,13 +81,14 @@ wp db query "SHOW TABLES LIKE 'wp_unh_%'"
 2. Create a new project or select existing
 3. Enable Cloud Messaging
 4. Generate a service account key:
-   - Go to Project Settings → Service Accounts
+   - Project Settings → Service Accounts
    - Click "Generate New Private Key"
    - Download the JSON file
-5. In WordPress Admin → Notify Hub → Settings → FCM:
-   - Upload the service account JSON file
-   - Enter your FCM v1 API endpoint
-   - Click "Save & Validate"
+5. In WordPress Admin → Notify Hub → Settings → Providers (FCM), fill:
+   - Project ID: `project_id` from the JSON
+   - Client Email: `client_email` from the JSON
+   - Private Key: `private_key` from the JSON (including the BEGIN/END lines)
+6. Save settings.
 
 #### OneSignal
 
@@ -69,10 +97,20 @@ wp db query "SHOW TABLES LIKE 'wp_unh_%'"
 3. Select your platform (iOS, Android, Web)
 4. Configure platform settings
 5. Get your App ID and API Key
-6. In WordPress Admin → Notify Hub → Settings → OneSignal:
+6. In WordPress Admin → Notify Hub → Settings → Providers (OneSignal):
    - Enter App ID
-   - Enter API Key
-   - Click "Save & Validate"
+   - Enter REST API Key
+7. Save settings.
+
+#### Provider Field Mapping
+
+| Provider | UI Field | Source |
+|---------|----------|--------|
+| FCM | Project ID | Firebase service account JSON: `project_id` |
+| FCM | Client Email | Firebase service account JSON: `client_email` |
+| FCM | Private Key | Firebase service account JSON: `private_key` |
+| OneSignal | App ID | OneSignal app settings |
+| OneSignal | REST API Key | OneSignal dashboard (“REST API Key”) |
 
 ### Step 3: Generate API Key
 
@@ -107,6 +145,12 @@ You should see:
 - `unh_process_queue`
 - `unh_token_cleanup`
 - `unh_notification_cleanup`
+
+If you're running with `wp-env`, you can run WP-CLI commands like this:
+
+```bash
+npx -y @wordpress/env run cli wp cron event list
+```
 
 ## Configuration Options
 
@@ -181,6 +225,9 @@ async function registerPushToken() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          // Either:
+          // - Use cookie auth + WP REST nonce in the browser, or
+          // - Use X-UNH-API-Key for server-to-server requests
           'X-WP-Nonce': unhNonce
         },
         body: JSON.stringify({

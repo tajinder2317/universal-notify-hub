@@ -39,9 +39,18 @@ POST /register-token
 ```
 
 **Headers**
+Use one of:
+
 ```http
 Content-Type: application/json
-X-UNH-API-Key: your-api-key (optional)
+X-UNH-API-Key: your-api-key
+```
+
+or (if calling from a logged-in browser session):
+
+```http
+Content-Type: application/json
+X-WP-Nonce: nonce_value
 ```
 
 **Request Body**
@@ -203,6 +212,15 @@ GET /user-notifications
 ```
 
 **Headers**
+
+Use one of:
+
+```http
+X-UNH-API-Key: your_api_key
+```
+
+or (if calling from a logged-in browser session):
+
 ```http
 X-WP-Nonce: nonce_value
 ```
@@ -252,6 +270,15 @@ GET /tokens
 ```
 
 **Headers**
+
+Use one of:
+
+```http
+X-UNH-API-Key: your_api_key
+```
+
+or (if calling from a logged-in browser session):
+
 ```http
 X-WP-Nonce: nonce_value
 ```
@@ -336,6 +363,8 @@ GET /statistics
 ```http
 X-WP-Nonce: nonce_value
 ```
+
+Note: this endpoint is admin-only and requires an admin user session (it does not accept `X-UNH-API-Key`).
 
 **Query Parameters**
 ```

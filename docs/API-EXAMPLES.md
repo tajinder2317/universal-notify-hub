@@ -2,12 +2,22 @@
 
 ## REST API Examples
 
+### Authentication Options
+
+This plugin supports two common auth modes depending on the endpoint:
+
+- **Cookie auth (browser / wp-admin session)**: send `X-WP-Nonce` and be logged in.
+- **API key auth (server-to-server)**: send `X-UNH-API-Key` (configured in Notify Hub → Settings → API).
+
+Notes:
+- Admin-only endpoints (like statistics) require an admin user session (cookie auth), because they check `current_user_can('manage_options')`.
+
 ### Register Token
 
 ```bash
 curl -X POST https://yoursite.com/wp-json/unh/v1/register-token \
   -H "Content-Type: application/json" \
-  -H "X-WP-Nonce: YOUR_NONCE" \
+  -H "X-UNH-API-Key: YOUR_API_KEY" \
   -d '{
     "token": "device_push_token_here",
     "platform": "web",
@@ -34,7 +44,7 @@ curl -X POST https://yoursite.com/wp-json/unh/v1/register-token \
 ```bash
 curl -X POST https://yoursite.com/wp-json/unh/v1/remove-token \
   -H "Content-Type: application/json" \
-  -H "X-WP-Nonce: YOUR_NONCE" \
+  -H "X-UNH-API-Key: YOUR_API_KEY" \
   -d '{
     "token_id": 123
   }'
@@ -86,7 +96,7 @@ curl -X POST https://yoursite.com/wp-json/unh/v1/send \
 
 ```bash
 curl -X GET "https://yoursite.com/wp-json/unh/v1/user-notifications?page=1&per_page=20" \
-  -H "X-WP-Nonce: YOUR_NONCE"
+  -H "X-UNH-API-Key: YOUR_API_KEY"
 ```
 
 **Response:**
@@ -117,7 +127,7 @@ curl -X GET "https://yoursite.com/wp-json/unh/v1/user-notifications?page=1&per_p
 
 ```bash
 curl -X GET "https://yoursite.com/wp-json/unh/v1/tokens?status=active&platform=web" \
-  -H "X-WP-Nonce: YOUR_NONCE"
+  -H "X-UNH-API-Key: YOUR_API_KEY"
 ```
 
 **Response:**
@@ -168,6 +178,8 @@ curl -X GET https://yoursite.com/wp-json/unh/v1/queue/queue_abc123 \
 ```
 
 ### Get Statistics
+
+This endpoint is admin-only (requires an admin user session).
 
 ```bash
 curl -X GET "https://yoursite.com/wp-json/unh/v1/statistics?from_date=2024-01-01&to_date=2024-01-31" \
